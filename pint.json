@@ -1,0 +1,38 @@
+{
+    "preset": "laravel",
+    "rules": {
+        "blank_line_before_statement": {
+            "statements": [
+                "break",
+                "continue",
+                "declare",
+                "return",
+                "throw",
+                "try",
+                "for",
+                "foreach",
+                "if",
+                "while"
+            ]
+        },
+        "date_time_immutable": true,
+        "declare_strict_types": true,
+        "global_namespace_import": {
+            "import_classes": true,
+            "import_constants": true,
+            "import_functions": true
+        },
+        "new_expression_parentheses": true,
+        "no_superfluous_elseif": true,
+        "no_useless_else": true,
+        "no_superfluous_phpdoc_tags": true,
+        "operator_linebreak": true,
+        "ordered_traits": true,
+        "ordered_interfaces": true,
+        "protected_to_private": true,
+        "self_accessor": true,
+        "self_static_accessor": true,
+        "strict_comparison": true,
+        "visibility_required": true
+    }
+}

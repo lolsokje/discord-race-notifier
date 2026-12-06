@@ -1,0 +1,17 @@
+includes:
+    - vendor/larastan/larastan/extension.neon
+    - vendor/nesbot/carbon/extension.neon
+
+parameters:
+
+    paths:
+        - app/
+
+    level: max
+
+    ignoreErrors:
+        - identifier: missingType.iterableValue
+        # Ignores any error like "Property $property (int<0, max>) does not accept int
+        - '#.+int<0, max>?.+#'
+
+    reportUnmatchedIgnoredErrors: false
