@@ -5,11 +5,11 @@
         <TableHeader>
             <TableColumn>Name</TableColumn>
             <TableColumn>Discord ID</TableColumn>
+            <TableColumn narrowest />
         </TableHeader>
         <TableBody>
             <TableRow v-for="role in roles.data" :key="role.id">
-                <TableCell>{{ role.name }}</TableCell>
-                <TableCell>{{ role.discord_id }}</TableCell>
+                <RoleTableRow :role="role" />
             </TableRow>
         </TableBody>
     </TableWrapper>
@@ -18,9 +18,9 @@
 </template>
 
 <script setup lang="ts">
+import RoleTableRow from '@/components/RoleTableRow.vue';
 import Pagination from '@/components/tables/Pagination.vue';
 import TableBody from '@/components/tables/TableBody.vue';
-import TableCell from '@/components/tables/TableCell.vue';
 import TableColumn from '@/components/tables/TableColumn.vue';
 import TableHeader from '@/components/tables/TableHeader.vue';
 import TableRow from '@/components/tables/TableRow.vue';
