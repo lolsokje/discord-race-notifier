@@ -4,7 +4,7 @@
             {{ role.name }}
         </template>
         <template v-else>
-            <FormInput v-model="state.name" normalWidth />
+            <FormInput v-model="state.name" normalWidth @keydown.enter="save()" />
         </template>
     </TableCell>
     <TableCell>
@@ -12,7 +12,7 @@
             {{ role.discord_id }}
         </template>
         <template v-else>
-            <FormInput v-model="state.discord_id" normalWidth />
+            <FormInput v-model="state.discord_id" normalWidth @keydown.enter="save()" />
         </template>
     </TableCell>
     <TableCell>
@@ -41,6 +41,7 @@ import CancelIcon from '@/icons/CancelIcon.vue';
 import EditIcon from '@/icons/EditIcon.vue';
 import SaveIcon from '@/icons/SaveIcon.vue';
 import { destroy, update } from '@/routes/roles';
+import { showErrorToast } from '@/support/toasts';
 import type { Role } from '@/types/roles/roles';
 
 type Props = {
@@ -77,6 +78,12 @@ const cancel = (): void => {
 };
 
 const save = (): void => {
+    if (state.name.trim().length === 0 || state.discord_id.trim().length === 0) {
+        showErrorToast('Name and discord ID are requried');
+
+        return;
+    }
+
     router.patch(update(props.role), {
         name: state.name,
         discord_id: state.discord_id,
