@@ -1,9 +1,17 @@
 import { createInertiaApp, Link } from '@inertiajs/vue3';
+import Default from '@/layouts/Default.vue';
 
 const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
 
 void createInertiaApp({
     title: (title) => (title ? `${title} - ${appName}` : appName),
+    layout: (name: string) => {
+        if (name === 'Auth/Show') {
+            return null;
+        }
+
+        return Default;
+    },
     withApp: (app) => {
         app.directive('focus', {
             mounted: (el: HTMLElement, shouldFocus) => {

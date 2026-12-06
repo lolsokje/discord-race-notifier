@@ -1,0 +1,32 @@
+<template>
+    <div class="flex h-screen flex-row">
+        <aside class="w-64 shrink-0 bg-slate-800 p-4 text-slate-100">
+            <h1 class="mb-6 text-xl font-bold">Admin</h1>
+            <nav class="flex flex-col gap-1">
+                <AdminLink :link="index()" label="Home" />
+            </nav>
+        </aside>
+
+        <div class="flex min-w-0 flex-1 flex-col">
+            <header class="flex h-14 shrink-0 items-center justify-between bg-white px-6 drop-shadow-sm">
+                <div>
+                    <BreadcrumbLink :link="index()" label="Dashboard" />
+                </div>
+                <div>
+                    <InertiaLink as="button" method="POST" class="cursor-pointer font-semibold" :href="logout()">Logout</InertiaLink>
+                </div>
+            </header>
+
+            <main class="flex-1 overflow-y-auto bg-slate-100 p-6">
+                <slot />
+            </main>
+        </div>
+    </div>
+</template>
+
+<script lang="ts" setup>
+import AdminLink from '@/components/AdminLink.vue';
+import BreadcrumbLink from '@/components/BreadcrumbLink.vue';
+import { index } from '@/routes';
+import { logout } from '@/routes/auth';
+</script>
