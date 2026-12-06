@@ -12,7 +12,7 @@
         <div class="flex min-w-0 flex-1 flex-col">
             <header class="flex h-14 shrink-0 items-center justify-between bg-white px-6 drop-shadow-sm">
                 <div>
-                    <BreadcrumbLink :link="index()" label="Dashboard" />
+                    <BreadcrumbWrapper />
                 </div>
                 <div>
                     <InertiaLink as="button" method="POST" class="cursor-pointer font-semibold" :href="logout()">Logout</InertiaLink>
@@ -27,10 +27,17 @@
 </template>
 
 <script lang="ts" setup>
+import { router } from '@inertiajs/vue3';
 import AdminLink from '@/components/AdminLink.vue';
-import BreadcrumbLink from '@/components/BreadcrumbLink.vue';
+import BreadcrumbWrapper from '@/components/breadcrumbs/BreadcrumbWrapper.vue';
 import ToastManager from '@/components/toasts/ToastManager.vue';
+import { Breadcrumb } from '@/entities/Breadcrumb';
 import { index } from '@/routes';
 import { logout } from '@/routes/auth';
 import { index as rolesIndex } from '@/routes/roles';
+import { BreadcrumbStore } from '@/stores/BreadcrumbStore';
+
+router.on('before', () => {
+    BreadcrumbStore.breadcrumbs = [new Breadcrumb('Dashboard', index())];
+});
 </script>

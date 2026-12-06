@@ -50,7 +50,9 @@ import TableColumn from '@/components/tables/TableColumn.vue';
 import TableHeader from '@/components/tables/TableHeader.vue';
 import TableRow from '@/components/tables/TableRow.vue';
 import TableWrapper from '@/components/tables/TableWrapper.vue';
+import { Breadcrumb } from '@/entities/Breadcrumb';
 import { store } from '@/routes/roles';
+import { BreadcrumbStore } from '@/stores/BreadcrumbStore';
 import type { PaginationResponse } from '@/types/pagination';
 import type { Role } from '@/types/roles/roles';
 
@@ -79,4 +81,6 @@ const save = (): void => {
 const formInvalid = computed(() => {
     return form.name.trim().length === 0 || form.discord_id.trim().length === 0;
 });
+
+BreadcrumbStore.breadcrumbs.push(new Breadcrumb('Roles'));
 </script>
