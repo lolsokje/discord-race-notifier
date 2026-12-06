@@ -4,7 +4,7 @@
             {{ role.name }}
         </template>
         <template v-else>
-            <FormInput v-model="state.name" />
+            <FormInput v-model="state.name" normalWidth />
         </template>
     </TableCell>
     <TableCell>
@@ -12,7 +12,7 @@
             {{ role.discord_id }}
         </template>
         <template v-else>
-            <FormInput v-model="state.discord_id" />
+            <FormInput v-model="state.discord_id" normalWidth />
         </template>
     </TableCell>
     <TableCell>
