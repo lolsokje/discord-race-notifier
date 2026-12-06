@@ -16,7 +16,7 @@ test('renders the page for admins', function () {
         ->assertOk()
         ->assertInertia(fn (AssertableInertia $page) => $page
             ->component('Roles/Index')
-            ->has('roles.data', 20));
+            ->has('roles.data', 10));
 });
 
 test('does not render the page for guests', function () {

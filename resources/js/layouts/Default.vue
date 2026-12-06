@@ -3,7 +3,7 @@
         <aside class="w-64 shrink-0 bg-slate-800 p-4 text-slate-100">
             <h1 class="mb-6 text-xl font-bold">Admin</h1>
             <nav class="flex flex-col gap-1">
-                <AdminLink :link="index()" label="Home" />
+                <AdminLink :link="rolesIndex()" label="Roles" />
             </nav>
         </aside>
 
@@ -29,4 +29,5 @@ import AdminLink from '@/components/AdminLink.vue';
 import BreadcrumbLink from '@/components/BreadcrumbLink.vue';
 import { index } from '@/routes';
 import { logout } from '@/routes/auth';
+import { index as rolesIndex } from '@/routes/roles';
 </script>

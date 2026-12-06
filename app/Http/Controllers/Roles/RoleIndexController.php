@@ -15,7 +15,7 @@ final readonly class RoleIndexController
     {
         $roles = Role::query()
             ->orderBy('name')
-            ->paginate(20);
+            ->paginate(10);
 
         return Inertia::render('Roles/Index', [
             'roles' => RoleResource::collection($roles),
