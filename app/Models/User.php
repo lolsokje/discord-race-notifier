@@ -31,4 +31,14 @@ final class User extends Authenticatable
             'admin' => 'bool',
         ];
     }
+
+    public function getAuthPassword(): string
+    {
+        return '';
+    }
+
+    public function getRememberTokenName(): string
+    {
+        return '';
+    }
 }

@@ -1,4 +1,4 @@
-import { createInertiaApp } from '@inertiajs/vue3';
+import { createInertiaApp, Link } from '@inertiajs/vue3';
 
 const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
 
@@ -12,6 +12,8 @@ void createInertiaApp({
                 }
             },
         });
+
+        app.component('InertiaLink', Link);
     },
     progress: {
         color: '#4B5563',
