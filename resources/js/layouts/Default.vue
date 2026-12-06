@@ -1,4 +1,6 @@
 <template>
+    <ToastManager />
+
     <div class="flex h-screen flex-row">
         <aside class="w-64 shrink-0 bg-slate-800 p-4 text-slate-100">
             <h1 class="mb-6 text-xl font-bold">Admin</h1>
@@ -27,6 +29,7 @@
 <script lang="ts" setup>
 import AdminLink from '@/components/AdminLink.vue';
 import BreadcrumbLink from '@/components/BreadcrumbLink.vue';
+import ToastManager from '@/components/toasts/ToastManager.vue';
 import { index } from '@/routes';
 import { logout } from '@/routes/auth';
 import { index as rolesIndex } from '@/routes/roles';
