@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Http\Controllers\Roles\RoleUpdateController;
 use App\Http\Requests\RoleRequest;
 use App\Models\Role;
+use Tests\Support\RequestFactories\RoleRequestFactory;
 
 mutates(RoleRequest::class);
 mutates(RoleUpdateController::class);
@@ -12,17 +13,18 @@ mutates(RoleUpdateController::class);
 test('admins can update roles', function () {
     $role = Role::factory()->create();
 
+    $payload = RoleRequestFactory::new()->create([
+        'discord_id' => $role->discord_id,
+    ]);
+
     $this->asAdmin()
-        ->patch(route('roles.update', $role), [
-            'discord_id' => $role->discord_id,
-            'name' => 'New name',
-        ])
+        ->patch(route('roles.update', $role), $payload)
         ->assertRedirectToRoute('roles.index')
         ->assertInertiaFlash('success');
 
     $this->assertDatabaseCount(Role::class, 1);
 
-    $this->assertEquals('New name', $role->refresh()->name);
+    $this->assertEquals($payload['name'], $role->refresh()->name);
 });
 
 test('the request must be valid', function () {
@@ -65,10 +67,7 @@ test('guests can not update roles', function () {
     $id = $role->discord_id;
     $name = $role->name;
 
-    $this->patch(route('roles.update', $role), [
-        'discord_id' => 'asd',
-        'name' => 'New name',
-    ])
+    $this->patch(route('roles.update', $role), RoleRequestFactory::new()->create())
         ->assertRedirectToLogin();
 
     $this->assertEquals($id, $role->refresh()->discord_id);
