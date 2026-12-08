@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Tests\Support\RequestFactories;
+namespace Tests\Support\RequestFactories\Factories;
 
 use Database\Factories\RoleFactory;
-use Tests\Support\RequestFactory;
+use Tests\Support\RequestFactories\RequestFactory;
 
 final class RoleRequestFactory extends RequestFactory
 {

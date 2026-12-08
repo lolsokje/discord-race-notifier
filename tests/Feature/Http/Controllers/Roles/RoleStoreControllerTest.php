@@ -5,7 +5,7 @@ declare(strict_types=1);
 use App\Http\Controllers\Roles\RoleStoreController;
 use App\Http\Requests\RoleRequest;
 use App\Models\Role;
-use Tests\Support\RequestFactories\RoleRequestFactory;
+use Tests\Support\RequestFactories\Factories\RoleRequestFactory;
 
 mutates(RoleRequest::class);
 mutates(RoleStoreController::class);

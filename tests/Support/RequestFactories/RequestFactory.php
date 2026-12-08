@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Tests\Support;
+namespace Tests\Support\RequestFactories;
 
 use Faker\Generator;
 use Illuminate\Support\Arr;
@@ -12,6 +12,8 @@ abstract class RequestFactory
     protected Generator $faker;
 
     private array $states = [];
+
+    private array $invalidKeys = [];
 
     public function __construct()
     {
@@ -33,6 +35,13 @@ abstract class RequestFactory
         return $clone;
     }
 
+    public function invalidState(array $state): static
+    {
+        $this->invalidKeys = array_keys($state);
+
+        return $this->state($state);
+    }
+
     public function create(array $overrides = []): array
     {
         $data = $this->definition();
@@ -44,5 +53,10 @@ abstract class RequestFactory
         }
 
         return $data;
+    }
+
+    public function invalidKeys(): array
+    {
+        return $this->invalidKeys;
     }
 }

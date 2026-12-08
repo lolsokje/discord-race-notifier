@@ -6,6 +6,7 @@
             <h1 class="mb-6 text-xl font-bold">Admin</h1>
             <nav class="flex flex-col gap-1">
                 <AdminLink :link="rolesIndex()" label="Roles" />
+                <AdminLink :link="seriesIndex()" label="Series" />
             </nav>
         </aside>
 
@@ -35,6 +36,7 @@ import { Breadcrumb } from '@/entities/Breadcrumb';
 import { index } from '@/routes';
 import { logout } from '@/routes/auth';
 import { index as rolesIndex } from '@/routes/roles';
+import { index as seriesIndex } from '@/routes/series';
 import { BreadcrumbStore } from '@/stores/BreadcrumbStore';
 
 router.on('before', () => {

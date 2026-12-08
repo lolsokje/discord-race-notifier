@@ -1,0 +1,49 @@
+<template>
+    <h1 class="text-4xl font-bold">Series</h1>
+
+    <LinkButton :link="create()">Add series</LinkButton>
+
+    <TableWrapper class="mt-6">
+        <TableHeader>
+            <TableColumn colspan="2">Name</TableColumn>
+            <TableColumn narrowest />
+        </TableHeader>
+        <TableBody>
+            <TableRow v-for="serie in series.data" :key="serie.id">
+                <TableColourAccentColumn :colour="serie.colour" />
+                <TableCell>{{ serie.full_name }} ({{ serie.short_name }})</TableCell>
+                <TableCell>
+                    <Link :link="edit(serie)">edit</Link>
+                </TableCell>
+            </TableRow>
+        </TableBody>
+    </TableWrapper>
+
+    <Pagination :meta="series.meta" />
+</template>
+
+<script setup lang="ts">
+import Link from '@/components/Link.vue';
+import LinkButton from '@/components/LinkButton.vue';
+import Pagination from '@/components/tables/Pagination.vue';
+import TableBody from '@/components/tables/TableBody.vue';
+import TableCell from '@/components/tables/TableCell.vue';
+import TableColourAccentColumn from '@/components/tables/TableColourAccentColumn.vue';
+import TableColumn from '@/components/tables/TableColumn.vue';
+import TableHeader from '@/components/tables/TableHeader.vue';
+import TableRow from '@/components/tables/TableRow.vue';
+import TableWrapper from '@/components/tables/TableWrapper.vue';
+import { Breadcrumb } from '@/entities/Breadcrumb';
+import { create, edit } from '@/routes/series';
+import { BreadcrumbStore } from '@/stores/BreadcrumbStore';
+import type { PaginationResponse } from '@/types/pagination';
+import type { Series } from '@/types/series/series';
+
+type Props = {
+    series: PaginationResponse<Series[]>;
+};
+
+defineProps<Props>();
+
+BreadcrumbStore.breadcrumbs.push(new Breadcrumb('Series'));
+</script>

@@ -11,6 +11,11 @@ use App\Http\Controllers\Roles\RoleDestroyController;
 use App\Http\Controllers\Roles\RoleIndexController;
 use App\Http\Controllers\Roles\RoleStoreController;
 use App\Http\Controllers\Roles\RoleUpdateController;
+use App\Http\Controllers\Series\SeriesCreateController;
+use App\Http\Controllers\Series\SeriesEditController;
+use App\Http\Controllers\Series\SeriesIndexController;
+use App\Http\Controllers\Series\SeriesStoreController;
+use App\Http\Controllers\Series\SeriesUpdateController;
 use Illuminate\Support\Facades\Route;
 
 Route::group(['prefix' => 'auth/', 'as' => 'auth.', 'middleware' => ['guest']], function () {
@@ -30,5 +35,13 @@ Route::group(['middleware' => ['auth']], function () {
         Route::post('/', RoleStoreController::class)->name('store');
         Route::patch('/{role}', RoleUpdateController::class)->name('update');
         Route::delete('/{role}', RoleDestroyController::class)->name('destroy');
+    });
+
+    Route::group(['prefix' => '/series', 'as' => 'series.'], function () {
+        Route::get('/', SeriesIndexController::class)->name('index');
+        Route::get('/create', SeriesCreateController::class)->name('create');
+        Route::post('/', SeriesStoreController::class)->name('store');
+        Route::get('/{series}/edit', SeriesEditController::class)->name('edit');
+        Route::patch('/{series}', SeriesUpdateController::class)->name('update');
     });
 });
