@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Contracts\NormalisesRequest;
 use App\Http\Controllers\Series\SeriesUpdateController;
 use App\Http\Requests\SeriesRequest;
 use App\Jobs\ParseCalendarJob;
@@ -32,6 +33,25 @@ test('admins can update series', function () {
     }
 
     Queue::assertPushed(ParseCalendarJob::class);
+});
+
+test('normalises the request', function () {
+    Queue::fake();
+
+    $series = Series::factory()->create();
+
+    $payload = SeriesRequestFactory::new()->create([
+        'calendar_url' => 'webcal://calendar.com/f1.ics',
+    ]);
+
+    $normaliser = $this->mock(NormalisesRequest::class);
+    $normaliser->shouldReceive('normaliseRequest')
+        ->once()
+        ->andReturn($payload);
+
+    $this->asAdmin()
+        ->patch(route('series.update', $series), $payload)
+        ->assertRedirectToRoute('series.edit', $series);
 });
 
 test('does not dispatch the job if the calendar url has not changed', function () {

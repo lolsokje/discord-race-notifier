@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Contracts\NormalisesRequest;
 use App\Http\Controllers\Series\SeriesStoreController;
 use App\Http\Requests\SeriesRequest;
 use App\Jobs\ParseCalendarJob;
@@ -26,6 +27,21 @@ test('admins can store new series', function () {
     $this->assertDatabaseHas(Series::class, $payload);
 
     Queue::assertPushed(ParseCalendarJob::class);
+});
+
+test('normalises the request', function () {
+    Queue::fake();
+
+    $payload = SeriesRequestFactory::new()->create();
+
+    $normaliser = $this->mock(NormalisesRequest::class);
+    $normaliser->shouldReceive('normaliseRequest')
+        ->once()
+        ->andReturn($payload);
+
+    $this->asAdmin()
+        ->post(route('series.store'), $payload)
+        ->assertRedirectToRoute('series.index');
 });
 
 test('the request must be valid', function () {

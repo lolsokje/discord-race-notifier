@@ -14,7 +14,7 @@ final class SeriesRequestFactory extends RequestFactory implements ValidatesRequ
     {
         $data = new SeriesFactory()->definition();
 
-        $data['calendar_url'] = 'webcal://calendar.com/f1.ics';
+        $data['calendar_url'] = 'https://calendar.com/f1.ics';
 
         return $data;
     }

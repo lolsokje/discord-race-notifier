@@ -23,7 +23,7 @@ final class SeriesFactory extends Factory
                 /** @var string $name */
                 $name = $attributes['short_name'];
 
-                return "webcal://calendar.com/$name.ics";
+                return "https://calendar.com/$name.ics";
             },
         ];
     }
