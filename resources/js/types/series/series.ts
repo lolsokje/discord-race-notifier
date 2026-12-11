@@ -4,4 +4,5 @@ export type Series = {
     full_name: string;
     colour: string;
     notification_minutes: number;
+    calendar_url: string;
 };

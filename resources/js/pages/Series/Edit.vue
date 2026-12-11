@@ -16,16 +16,23 @@
             <FormInput id="colour" name="colour" type="color" label="Colour" required info="Used in notification embeds" :error="errors.colour" :modelValue="series.colour" />
         </div>
 
-        <div class="mt-6 max-w-md">
-            <FormInput
-                id="notification_minutes"
-                name="notification_minutes"
-                label="Notification minutes"
-                required
-                info="How many minutes in advance the notifications for this series should be sent"
-                :error="errors.notification_minutes"
-                :modelValue="series.notification_minutes"
-            />
+        <div class="grid grid-cols-2 gap-6">
+            <div class="mt-6 max-w-md">
+                <FormInput
+                    id="notification_minutes"
+                    name="notification_minutes"
+                    label="Notification minutes"
+                    required
+                    info="How many minutes in advance the notifications for this series should be sent"
+                    :error="errors.notification_minutes"
+                    :modelValue="series.notification_minutes"
+                />
+            </div>
+
+            <div class="mt-6 max-w-md">
+                <FormInput id="calendar_url" name="calendar_url" label="Calendar URL" required :error="errors.calendar_url" :modelValue="series.calendar_url" />
+                <span class="mt-2 block text-sm text-slate-500">The URL used to parse the calendar. Must start with either "webcal://" or "https://" and end with ".ics"</span>
+            </div>
         </div>
 
         <FormButton :disabled="processing">Save</FormButton>

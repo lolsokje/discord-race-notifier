@@ -27,7 +27,7 @@ test('the request must be valid', function () {
         ->from(route('series.create'))
         ->post(route('series.store'))
         ->assertRedirectToRoute('series.create')
-        ->assertInvalid(['short_name', 'full_name', 'colour', 'notification_minutes']);
+        ->assertInvalid(['short_name', 'full_name', 'colour', 'notification_minutes', 'calendar_url']);
 
     $this->assertDatabaseEmpty(Series::class);
 });

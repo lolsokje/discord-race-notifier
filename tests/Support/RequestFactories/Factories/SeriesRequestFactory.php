@@ -12,7 +12,11 @@ final class SeriesRequestFactory extends RequestFactory implements ValidatesRequ
 {
     protected function definition(): array
     {
-        return new SeriesFactory()->definition();
+        $data = new SeriesFactory()->definition();
+
+        $data['calendar_url'] = 'webcal://calendar.com/f1.ics';
+
+        return $data;
     }
 
     public function validationTestCases(): array
@@ -21,6 +25,8 @@ final class SeriesRequestFactory extends RequestFactory implements ValidatesRequ
             [$this->namesTooLong()],
             [$this->colourNotHex()],
             [$this->notificationMinutesNegative()],
+            [$this->invalidUrlStart()],
+            [$this->invalidUrlEnd()],
         ];
     }
 
@@ -43,6 +49,20 @@ final class SeriesRequestFactory extends RequestFactory implements ValidatesRequ
     {
         return $this->invalidState([
             'notification_minutes' => -1,
+        ]);
+    }
+
+    public function invalidUrlStart(): self
+    {
+        return $this->invalidState([
+            'calendar_url' => 'www.calendar.com/calendar.ics',
+        ]);
+    }
+
+    public function invalidUrlEnd(): self
+    {
+        return $this->invalidState([
+            'calendar_url' => 'webcal://www.calendar.com/calendar',
         ]);
     }
 }

@@ -15,10 +15,16 @@ final class SeriesFactory extends Factory
     public function definition(): array
     {
         return [
-            'short_name' => $this->faker->name(),
-            'full_name' => $this->faker->name(),
+            'short_name' => $this->faker->word(),
+            'full_name' => $this->faker->word(),
             'colour' => $this->faker->safeHexColor(),
             'notification_minutes' => $this->faker->randomNumber(),
+            'calendar_url' => function (array $attributes) {
+                /** @var string $name */
+                $name = $attributes['short_name'];
+
+                return "webcal://calendar.com/$name.ics";
+            },
         ];
     }
 }
