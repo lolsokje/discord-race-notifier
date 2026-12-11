@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Http\Controllers\Series\SeriesUpdateController;
 use App\Http\Requests\SeriesRequest;
+use App\Jobs\ParseCalendarJob;
 use App\Models\Series;
 use Tests\Support\RequestFactories\Factories\SeriesRequestFactory;
 
@@ -13,6 +14,8 @@ mutates([
 ]);
 
 test('admins can update series', function () {
+    Queue::fake();
+
     $series = Series::factory()->create();
 
     $payload = SeriesRequestFactory::new()->create();
@@ -27,9 +30,29 @@ test('admins can update series', function () {
     foreach ($payload as $key => $value) {
         $this->assertEquals($value, $series->getAttribute($key));
     }
+
+    Queue::assertPushed(ParseCalendarJob::class);
+});
+
+test('does not dispatch the job if the calendar url has not changed', function () {
+    Queue::fake();
+
+    $series = Series::factory()->create();
+
+    $payload = SeriesRequestFactory::new()->create([
+        'calendar_url' => $series->calendar_url,
+    ]);
+
+    $this->asAdmin()
+        ->patch(route('series.update', $series), $payload)
+        ->assertRedirectToRoute('series.edit', $series);
+
+    Queue::assertNothingPushed();
 });
 
 test('guests can not update series', function () {
+    Queue::fake();
+
     $series = Series::factory()->create();
     $attributes = $series->attributesToArray();
 
@@ -38,4 +61,6 @@ test('guests can not update series', function () {
         ->assertInertiaFlashMissing('success');
 
     $this->assertEquals($attributes, $series->refresh()->attributesToArray());
+
+    Queue::assertNothingPushed();
 });

@@ -4,13 +4,17 @@ declare(strict_types=1);
 
 use App\Http\Controllers\Series\SeriesStoreController;
 use App\Http\Requests\SeriesRequest;
+use App\Jobs\ParseCalendarJob;
 use App\Models\Series;
+use Illuminate\Support\Facades\Queue;
 use Tests\Support\RequestFactories\Factories\SeriesRequestFactory;
 
 mutates(SeriesRequest::class);
 mutates(SeriesStoreController::class);
 
 test('admins can store new series', function () {
+    Queue::fake();
+
     $payload = SeriesRequestFactory::new()->create();
 
     $this->asAdmin()
@@ -20,9 +24,13 @@ test('admins can store new series', function () {
 
     $this->assertDatabaseCount(Series::class, 1);
     $this->assertDatabaseHas(Series::class, $payload);
+
+    Queue::assertPushed(ParseCalendarJob::class);
 });
 
 test('the request must be valid', function () {
+    Queue::fake();
+
     $this->asAdmin()
         ->from(route('series.create'))
         ->post(route('series.store'))
@@ -30,11 +38,15 @@ test('the request must be valid', function () {
         ->assertInvalid(['short_name', 'full_name', 'colour', 'notification_minutes', 'calendar_url']);
 
     $this->assertDatabaseEmpty(Series::class);
+
+    Queue::assertNothingPushed();
 });
 
 test('validates the request', function (
     SeriesRequestFactory $factory,
 ) {
+    Queue::fake();
+
     $payload = $factory->create();
 
     $this->asAdmin()
@@ -42,9 +54,13 @@ test('validates the request', function (
         ->post(route('series.store'), $payload)
         ->assertRedirectToRoute('series.create')
         ->assertInvalid($factory->invalidKeys());
+
+    Queue::assertNothingPushed();
 })->with(SeriesRequestFactory::new()->validationTestCases());
 
 test('guests can not store new series', function () {
+    Queue::fake();
+
     $this->post(route('series.store'), [
         'short_name' => 'F1',
         'full_name' => 'Formula 1',
@@ -55,4 +71,6 @@ test('guests can not store new series', function () {
         ->assertInertiaFlashMissing('success');
 
     $this->assertDatabaseEmpty(Series::class);
+
+    Queue::assertNothingPushed();
 });
