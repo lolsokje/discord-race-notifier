@@ -1,6 +1,10 @@
 <template>
     <AdminHeader>Edit {{ series.full_name }}</AdminHeader>
 
+    <div class="my-6 max-w-4xl rounded-md bg-red-100 py-6 text-center text-red-700" v-if="series.sync_error">
+        Something went wrong syncing the calendar for this series. Check error logging and/or the database for details.
+    </div>
+
     <Form class="mt-6 max-w-4xl" #default="{ errors, processing }" method="PATCH" :action="update(series)">
         <div class="grid grid-cols-2 gap-6">
             <div>

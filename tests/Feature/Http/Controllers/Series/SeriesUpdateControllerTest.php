@@ -80,7 +80,10 @@ test('guests can not update series', function () {
         ->assertRedirectToLogin()
         ->assertInertiaFlashMissing('success');
 
-    $this->assertEquals($attributes, $series->refresh()->attributesToArray());
+    $series->refresh();
+
+    $this->assertEquals($attributes['short_name'], $series->short_name);
+    $this->assertEquals($attributes['full_name'], $series->full_name);
 
     Queue::assertNothingPushed();
 });

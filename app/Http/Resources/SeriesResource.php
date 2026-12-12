@@ -20,6 +20,8 @@ final class SeriesResource extends JsonResource
             'colour' => $this->colour,
             'notification_minutes' => $this->notification_minutes,
             'calendar_url' => $this->calendar_url,
+            'sync_status' => EnumResource::make($this->sync_status),
+            'sync_error' => $this->sync_error,
         ];
     }
 }

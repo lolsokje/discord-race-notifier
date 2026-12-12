@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Support\RequestFactories\Factories;
 
-use Database\Factories\SeriesFactory;
 use Tests\Support\RequestFactories\Contracts\ValidatesRequests;
 use Tests\Support\RequestFactories\RequestFactory;
 
@@ -12,11 +11,13 @@ final class SeriesRequestFactory extends RequestFactory implements ValidatesRequ
 {
     protected function definition(): array
     {
-        $data = new SeriesFactory()->definition();
-
-        $data['calendar_url'] = 'https://calendar.com/f1.ics';
-
-        return $data;
+        return [
+            'short_name' => $this->faker->word(),
+            'full_name' => $this->faker->word(),
+            'colour' => $this->faker->safeHexColor(),
+            'notification_minutes' => $this->faker->randomNumber(),
+            'calendar_url' => 'https://calendar.com/f1.ics',
+        ];
     }
 
     public function validationTestCases(): array

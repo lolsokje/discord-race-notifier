@@ -13,3 +13,12 @@ export interface Toast {
     hide: () => void;
     title: () => string;
 }
+
+export type BackedEnum<values = undefined> = {
+    name: string;
+    value: string extends undefined ? string : values;
+};
+
+export type LabeledEnum<values = undefined> = BackedEnum<values> & {
+    label: string;
+};

@@ -6,12 +6,25 @@
     <TableWrapper class="mt-6">
         <TableHeader>
             <TableColumn colspan="2">Name</TableColumn>
+            <TableColumn narrow textCenter>Status</TableColumn>
             <TableColumn narrowest />
         </TableHeader>
         <TableBody>
             <TableRow v-for="serie in series.data" :key="serie.id">
                 <TableColourAccentColumn :colour="serie.colour" />
                 <TableCell>{{ serie.full_name }} ({{ serie.short_name }})</TableCell>
+                <TableCell class="text-center">
+                    <span
+                        class="rounded-full px-4 py-1.5 text-xs font-bold uppercase"
+                        :class="{
+                            'bg-blue-100 text-blue-600': serie.sync_status.value === 'pending',
+                            'bg-green-100 text-green-700': serie.sync_status.value === 'synced',
+                            'bg-amber-100 text-amber-700': serie.sync_status.value === 'syncing',
+                            'bg-red-100 text-red-600': serie.sync_status.value === 'failed',
+                        }"
+                        >{{ serie.sync_status.label }}</span
+                    >
+                </TableCell>
                 <TableCell>
                     <Link :link="edit(serie)">edit</Link>
                 </TableCell>

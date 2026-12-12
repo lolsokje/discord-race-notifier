@@ -2,13 +2,17 @@
 
 declare(strict_types=1);
 
+use App\Enums\CalendarSyncStatus;
 use App\Enums\SessionType;
 use App\Jobs\ParseCalendarJob;
 use App\Models\Round;
 use App\Models\Series;
 use App\Models\Session;
 use GuzzleHttp\Psr7\Response as GuzzleResponse;
+use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Http\Client\Factory;
 use Illuminate\Http\Client\Response as LaravelResponse;
+use Illuminate\Support\Facades\Http;
 
 mutates(ParseCalendarJob::class);
 
@@ -21,6 +25,9 @@ beforeEach(function () {
 
 test('creates new rounds and sessions ignoring all day events', function () {
     $series = Series::factory()->create();
+
+    $this->assertEquals(CalendarSyncStatus::PENDING, $series->sync_status);
+    $this->assertNull($series->synced_at);
 
     new ParseCalendarJob($series)->handle();
 
@@ -73,6 +80,11 @@ test('creates new rounds and sessions ignoring all day events', function () {
     $this->assertEquals('2026-01-08 08:00:00', $freePracticeOne->starts_at->format('Y-m-d H:i:s'));
     $this->assertEquals('2026-01-08 10:00:00', $freePracticeOne->ends_at->format('Y-m-d H:i:s'));
     $this->assertEquals(SessionType::PRACTICE, $freePracticeOne->type);
+
+    $series->refresh();
+
+    $this->assertEquals(CalendarSyncStatus::SYNCED, $series->sync_status);
+    $this->assertNotNull($series->synced_at);
 });
 
 test('updates existing sessions', function () {
@@ -105,4 +117,46 @@ test('updates existing sessions', function () {
     $this->assertEquals('2026-01-01 08:00:00', $session->starts_at->format('Y-m-d H:i:s'));
     $this->assertEquals('2026-01-01 10:00:00', $session->ends_at->format('Y-m-d H:i:s'));
     $this->assertEquals(SessionType::PRACTICE, $session->type);
+});
+
+test('sets the correct statuses for a successful execution', function () {
+    $series = Series::factory()->create();
+
+    $statuses = [];
+
+    Series::updated(function (Series $series) use (&$statuses) {
+        if ($series->wasChanged('sync_status')) {
+            $statuses[] = $series->sync_status->value;
+        }
+    });
+
+    new ParseCalendarJob($series)->handle();
+
+    $this->assertEquals([
+        CalendarSyncStatus::SYNCING->value,
+        CalendarSyncStatus::SYNCED->value,
+    ], $statuses);
+});
+
+test('marks the sync as failed when an exception is thrown', function () {
+    // beforeEach at the top of the test already instantiates a mocked object, so Http::fake won't work. Swapping in the Factory and calling Http::fake again fixes it
+    Http::swap(new Factory);
+    Http::fake([
+        '*' => Http::failedConnection('Connection failed'),
+    ]);
+
+    Sentry::shouldReceive('captureException')
+        ->once()
+        ->with(Mockery::type(ConnectionException::class));
+
+    $series = Series::factory()->create();
+
+    $this->assertNull($series->sync_error);
+
+    new ParseCalendarJob($series)->handle();
+
+    $series->refresh();
+
+    $this->assertEquals('Connection failed', $series->sync_error);
+    $this->assertEquals(CalendarSyncStatus::FAILED, $series->sync_status);
 });

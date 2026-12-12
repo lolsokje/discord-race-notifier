@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Enums\CalendarSyncStatus;
 use Database\Factories\SeriesFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -19,6 +20,10 @@ final class Series extends Model
      * @use HasFactory<SeriesFactory>
      */
     use HasFactory;
+
+    protected $casts = [
+        'sync_status' => CalendarSyncStatus::class,
+    ];
 
     /**
      * @return HasMany<Round, $this>

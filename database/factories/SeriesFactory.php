@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Database\Factories;
 
+use App\Enums\CalendarSyncStatus;
 use App\Models\Series;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
@@ -25,6 +26,7 @@ final class SeriesFactory extends Factory
 
                 return "https://calendar.com/$name.ics";
             },
+            'sync_status' => CalendarSyncStatus::PENDING,
         ];
     }
 }
