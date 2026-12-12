@@ -1,7 +1,11 @@
 <template>
-    <AdminHeader>Edit {{ series.full_name }}</AdminHeader>
+    <div class="flex max-w-4xl items-center justify-between">
+        <AdminHeader>Edit {{ series.full_name }}</AdminHeader>
 
-    <div class="my-6 max-w-4xl rounded-md bg-red-100 py-6 text-center text-red-700" v-if="series.sync_error">
+        <LinkButton :link="retry(series)" as="button" method="POST" v-if="series.sync_status.value === 'failed'">retry sync</LinkButton>
+    </div>
+
+    <div class="my-6 max-w-4xl rounded-md bg-red-100 py-6 text-center text-red-700" v-if="series.sync_status.value === 'failed'">
         Something went wrong syncing the calendar for this series. Check error logging and/or the database for details.
     </div>
 
@@ -48,8 +52,10 @@ import { Form } from '@inertiajs/vue3';
 import AdminHeader from '@/components/AdminHeader.vue';
 import FormButton from '@/components/forms/FormButton.vue';
 import FormInput from '@/components/forms/FormInput.vue';
+import LinkButton from '@/components/LinkButton.vue';
 import { Breadcrumb } from '@/entities/Breadcrumb';
 import { index, update } from '@/routes/series';
+import { retry } from '@/routes/series/sync';
 import { BreadcrumbStore } from '@/stores/BreadcrumbStore';
 import type { Series } from '@/types/series/series';
 

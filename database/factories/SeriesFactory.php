@@ -29,4 +29,12 @@ final class SeriesFactory extends Factory
             'sync_status' => CalendarSyncStatus::PENDING,
         ];
     }
+
+    public function failed(string $message = 'error'): self
+    {
+        return $this->state([
+            'sync_status' => CalendarSyncStatus::FAILED,
+            'sync_error' => $message,
+        ]);
+    }
 }

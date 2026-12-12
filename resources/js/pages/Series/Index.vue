@@ -8,6 +8,7 @@
             <TableColumn colspan="2">Name</TableColumn>
             <TableColumn narrow textCenter>Status</TableColumn>
             <TableColumn narrowest />
+            <TableColumn class="w-10" />
         </TableHeader>
         <TableBody>
             <TableRow v-for="serie in series.data" :key="serie.id">
@@ -25,8 +26,11 @@
                         >{{ serie.sync_status.label }}</span
                     >
                 </TableCell>
-                <TableCell>
+                <TableCell class="text-center">
                     <Link :link="edit(serie)">edit</Link>
+                </TableCell>
+                <TableCell class="text-center">
+                    <CircleArrowIcon v-if="serie.sync_status.value === 'failed'" class="cursor-pointer" @click.prevent="retrySync(serie)" />
                 </TableCell>
             </TableRow>
         </TableBody>
@@ -36,6 +40,7 @@
 </template>
 
 <script setup lang="ts">
+import { router } from '@inertiajs/vue3';
 import Link from '@/components/Link.vue';
 import LinkButton from '@/components/LinkButton.vue';
 import Pagination from '@/components/tables/Pagination.vue';
@@ -47,7 +52,9 @@ import TableHeader from '@/components/tables/TableHeader.vue';
 import TableRow from '@/components/tables/TableRow.vue';
 import TableWrapper from '@/components/tables/TableWrapper.vue';
 import { Breadcrumb } from '@/entities/Breadcrumb';
+import CircleArrowIcon from '@/icons/CircleArrowIcon.vue';
 import { create, edit } from '@/routes/series';
+import { retry } from '@/routes/series/sync';
 import { BreadcrumbStore } from '@/stores/BreadcrumbStore';
 import type { PaginationResponse } from '@/types/pagination';
 import type { Series } from '@/types/series/series';
@@ -57,6 +64,10 @@ type Props = {
 };
 
 defineProps<Props>();
+
+const retrySync = (series: Series): void => {
+    router.post(retry(series));
+};
 
 BreadcrumbStore.breadcrumbs.push(new Breadcrumb('Series'));
 </script>

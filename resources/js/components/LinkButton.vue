@@ -11,7 +11,7 @@
 import type { RouteDefinition } from '@/wayfinder';
 
 type Props = {
-    link: RouteDefinition<'get'>;
+    link: RouteDefinition<'get' | 'post'>;
 };
 
 defineProps<Props>();

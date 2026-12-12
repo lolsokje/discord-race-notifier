@@ -16,6 +16,7 @@ use App\Http\Controllers\Series\SeriesEditController;
 use App\Http\Controllers\Series\SeriesIndexController;
 use App\Http\Controllers\Series\SeriesStoreController;
 use App\Http\Controllers\Series\SeriesUpdateController;
+use App\Http\Controllers\Sync\RetryCalendarSyncController;
 use Illuminate\Support\Facades\Route;
 
 Route::group(['prefix' => 'auth/', 'as' => 'auth.', 'middleware' => ['guest']], function () {
@@ -43,5 +44,7 @@ Route::group(['middleware' => ['auth']], function () {
         Route::post('/', SeriesStoreController::class)->name('store');
         Route::get('/{series}/edit', SeriesEditController::class)->name('edit');
         Route::patch('/{series}', SeriesUpdateController::class)->name('update');
+
+        Route::post('/{series}/sync/retry', RetryCalendarSyncController::class)->name('sync.retry');
     });
 });
