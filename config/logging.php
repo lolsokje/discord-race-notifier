@@ -54,6 +54,14 @@ return [
 
     'channels' => [
 
+        'discord_notifications' => [
+            'driver' => 'daily',
+            'path' => env('DISCORD_NOTIFICATION_LOG_PATH', storage_path('logs/discord/notifications.log')),
+            'level' => env('LOG_LEVEL', 'debug'),
+            'days' => env('LOG_DAILY_DAYS', 14),
+            'replace_placeholders' => true,
+        ],
+
         'stack' => [
             'driver' => 'stack',
             'channels' => explode(',', (string) env('LOG_STACK', 'single')),

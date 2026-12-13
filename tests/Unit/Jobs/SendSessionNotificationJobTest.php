@@ -10,6 +10,7 @@ use App\Models\Session;
 use App\Models\Webhook;
 use GuzzleHttp\Psr7\Response as GuzzleResponse;
 use Illuminate\Http\Client\Response as IlluminateResponse;
+use Illuminate\Log\LogManager;
 use Illuminate\Support\Facades\Http;
 use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 
@@ -43,7 +44,7 @@ test('sends webhook requests', function () {
         series: $series,
         session: $session,
         target: $target,
-    )->handle();
+    )->handle(app()->get(LogManager::class));
 
     $this->assertNotNull($session->notification_sent_at);
 });
@@ -61,7 +62,7 @@ test('does not send duplicate notifications', function () {
         series: $session->round->series,
         session: $session,
         target: $target,
-    )->handle();
+    )->handle(app()->get(LogManager::class));
 });
 
 test('releases the job for a minute when the request fails', function () {
@@ -73,6 +74,8 @@ test('releases the job for a minute when the request fails', function () {
     $session = Session::factory()
         ->for($round)
         ->create();
+
+    $this->assertNull($session->notification_sent_at);
 
     $webhook = Webhook::factory()->create();
 
@@ -91,7 +94,33 @@ test('releases the job for a minute when the request fails', function () {
         target: $target,
     )->withFakeQueueInteractions();
 
-    $job->handle();
+    $job->handle(app()->get(LogManager::class));
 
     $job->assertReleased(delay: 60);
+
+    $session->refresh();
+
+    $this->assertNull($session->notification_sent_at);
+});
+
+test('handles completely failed jobs', function () {
+    Http::shouldReceive('post')
+        ->once()
+        ->andReturn(new IlluminateResponse(response: new GuzzleResponse(status: SymfonyResponse::HTTP_INTERNAL_SERVER_ERROR)));
+
+    Sentry::shouldReceive('captureException')->once();
+
+    $series = Series::factory()->create();
+    $session = Session::factory()->create();
+    $target = NotificationTarget::factory()->create();
+
+    $job = new SendSessionNotificationJob(
+        series: $series,
+        session: $session,
+        target: $target,
+    )->withFakeQueueInteractions();
+
+    $job->handle(app()->get(LogManager::class));
+
+    $job->failed(new Exception);
 });

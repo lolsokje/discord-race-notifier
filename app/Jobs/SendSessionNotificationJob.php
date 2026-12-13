@@ -12,8 +12,11 @@ use Http;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
+use Illuminate\Log\LogManager;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
+use Sentry;
+use Throwable;
 
 final class SendSessionNotificationJob implements ShouldQueue
 {
@@ -32,11 +35,19 @@ final class SendSessionNotificationJob implements ShouldQueue
         $this->queue = 'notifications';
     }
 
-    public function handle(): void
-    {
+    public function handle(
+        LogManager $logManager,
+    ): void {
+        $logger = $logManager->channel('discord_notifications');
+        $logKey = "[{$this->series->short_name}]: [{$this->session->name}] ({$this->session->round->name}) - [{$this->target->webhook->name}]";
+
+        $logger->info("handling notification for $logKey"); // @pest-mutate-ignore
+
         $action = new BuildNotificationEmbed;
 
         if ($this->session->notification_sent_at !== null) {
+            $logger->info("notification already sent for $logKey"); // @pest-mutate-ignore
+
             return;
         }
 
@@ -54,11 +65,22 @@ final class SendSessionNotificationJob implements ShouldQueue
         );
 
         if (! $response->successful()) {
+            $logger->warning("webhook call failed for $logKey, trying again in 60 seconds"); // @pest-mutate-ignore
+
             $this->release(delay: 60);
+
+            return;
         }
+
+        $logger->info("notification sent successfully for $logKey"); // @pest-mutate-ignore
 
         $this->session->update([
             'notification_sent_at' => now(),
         ]);
+    }
+
+    public function failed(Throwable $exception): void
+    {
+        Sentry::captureException($exception);
     }
 }
