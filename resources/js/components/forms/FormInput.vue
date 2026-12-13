@@ -14,10 +14,13 @@
         v-bind="$attrs"
         :required="required"
     />
-    <span v-if="info" class="mt-2 block text-sm text-slate-500">{{ info }}</span>
+    <FormInfo v-if="error" class="text-red-500!">{{ error }}</FormInfo>
+    <FormInfo v-if="info">{{ info }}</FormInfo>
 </template>
 
 <script lang="ts" setup>
+import FormInfo from '@/components/forms/FormInfo.vue';
+
 type BaseProps = {
     type?: string;
     normalWidth?: boolean;

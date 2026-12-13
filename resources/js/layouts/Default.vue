@@ -7,6 +7,7 @@
             <nav class="flex flex-col gap-1">
                 <AdminLink :link="rolesIndex()" label="Roles" />
                 <AdminLink :link="seriesIndex()" label="Series" />
+                <AdminLink :link="webhookIndex()" label="Webhooks" />
             </nav>
         </aside>
 
@@ -37,6 +38,7 @@ import { index } from '@/routes';
 import { logout } from '@/routes/auth';
 import { index as rolesIndex } from '@/routes/roles';
 import { index as seriesIndex } from '@/routes/series';
+import { index as webhookIndex } from '@/routes/webhooks';
 import { BreadcrumbStore } from '@/stores/BreadcrumbStore';
 
 router.on('before', () => {

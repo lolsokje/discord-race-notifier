@@ -17,6 +17,11 @@ use App\Http\Controllers\Series\SeriesIndexController;
 use App\Http\Controllers\Series\SeriesStoreController;
 use App\Http\Controllers\Series\SeriesUpdateController;
 use App\Http\Controllers\Sync\RetryCalendarSyncController;
+use App\Http\Controllers\Webhooks\WebhookCreateController;
+use App\Http\Controllers\Webhooks\WebhookEditController;
+use App\Http\Controllers\Webhooks\WebhookIndexController;
+use App\Http\Controllers\Webhooks\WebhookStoreController;
+use App\Http\Controllers\Webhooks\WebhookUpdateController;
 use Illuminate\Support\Facades\Route;
 
 Route::group(['prefix' => 'auth/', 'as' => 'auth.', 'middleware' => ['guest']], function () {
@@ -46,5 +51,13 @@ Route::group(['middleware' => ['auth']], function () {
         Route::patch('/{series}', SeriesUpdateController::class)->name('update');
 
         Route::post('/{series}/sync/retry', RetryCalendarSyncController::class)->name('sync.retry');
+    });
+
+    Route::group(['prefix' => '/webhooks', 'as' => 'webhooks.'], function () {
+        Route::get('/', WebhookIndexController::class)->name('index');
+        Route::get('/create', WebhookCreateController::class)->name('create');
+        Route::post('/', WebhookStoreController::class)->name('store');
+        Route::get('/{webhook}/edit', WebhookEditController::class)->name('edit');
+        Route::patch('/{webhook}', WebhookUpdateController::class)->name('update');
     });
 });
