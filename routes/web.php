@@ -17,6 +17,8 @@ use App\Http\Controllers\Series\SeriesIndexController;
 use App\Http\Controllers\Series\SeriesStoreController;
 use App\Http\Controllers\Series\SeriesUpdateController;
 use App\Http\Controllers\Sync\RetryCalendarSyncController;
+use App\Http\Controllers\Webhooks\NotificationTargets\NotificationTargetDestroyController;
+use App\Http\Controllers\Webhooks\NotificationTargets\NotificationTargetStoreController;
 use App\Http\Controllers\Webhooks\WebhookCreateController;
 use App\Http\Controllers\Webhooks\WebhookEditController;
 use App\Http\Controllers\Webhooks\WebhookIndexController;
@@ -59,5 +61,10 @@ Route::group(['middleware' => ['auth']], function () {
         Route::post('/', WebhookStoreController::class)->name('store');
         Route::get('/{webhook}/edit', WebhookEditController::class)->name('edit');
         Route::patch('/{webhook}', WebhookUpdateController::class)->name('update');
+
+        Route::group(['prefix' => '/{webhook}/targets', 'as' => 'targets.'], function () {
+            Route::post('/', NotificationTargetStoreController::class)->name('store');
+            Route::delete('/{target}', NotificationTargetDestroyController::class)->name('destroy')->scopeBindings();
+        });
     });
 });
