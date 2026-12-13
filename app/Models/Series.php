@@ -9,6 +9,7 @@ use Database\Factories\SeriesFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 use Illuminate\Support\Collection;
 
 /**
@@ -31,5 +32,21 @@ final class Series extends Model
     public function rounds(): HasMany
     {
         return $this->hasMany(Round::class);
+    }
+
+    /**
+     * @return HasManyThrough<Session, Round, $this>
+     */
+    public function sessions(): HasManyThrough
+    {
+        return $this->hasManyThrough(Session::class, Round::class);
+    }
+
+    /**
+     * @return HasMany<NotificationTarget, $this>
+     */
+    public function notificationTargets(): HasMany
+    {
+        return $this->hasMany(NotificationTarget::class);
     }
 }

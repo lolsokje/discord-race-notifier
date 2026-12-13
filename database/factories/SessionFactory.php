@@ -18,11 +18,13 @@ final class SessionFactory extends Factory
     public function definition(): array
     {
         return [
+            'uid' => $this->faker->uuid(),
             'round_id' => Round::factory(),
             'name' => $this->faker->name(),
             'starts_at' => Carbon::now(),
             'ends_at' => Carbon::now(),
             'type' => $this->faker->randomElement(SessionType::cases())->value,
+            'notification_sent_at' => null,
         ];
     }
 }
