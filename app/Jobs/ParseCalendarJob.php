@@ -47,6 +47,7 @@ final class ParseCalendarJob implements ShouldQueue
             $calendar->events()
                 ->filter(fn (Event $event) => ! $event->isAllDay())
                 ->map(fn (Event $event) => CalendarEvent::fromCalendarEvent($event))
+                ->filter(fn (CalendarEvent $event) => ! $event->startsAt->isPast())
                 ->each(function (CalendarEvent $calendarEvent) {
                     $round = $this->series
                         ->rounds()

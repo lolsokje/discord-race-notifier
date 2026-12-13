@@ -24,6 +24,8 @@ beforeEach(function () {
 });
 
 test('creates new rounds and sessions ignoring all day events', function () {
+    $this->travelTo('2025-12-31 23:00:00');
+
     $series = Series::factory()->create();
 
     $this->assertEquals(CalendarSyncStatus::PENDING, $series->sync_status);
@@ -88,6 +90,8 @@ test('creates new rounds and sessions ignoring all day events', function () {
 });
 
 test('updates existing sessions', function () {
+    $this->travelTo('2025-12-31 23:00:00');
+
     $series = Series::factory()->create();
     $round = Round::factory()
         ->for($series)
@@ -117,6 +121,20 @@ test('updates existing sessions', function () {
     $this->assertEquals('2026-01-01 08:00:00', $session->starts_at->format('Y-m-d H:i:s'));
     $this->assertEquals('2026-01-01 10:00:00', $session->ends_at->format('Y-m-d H:i:s'));
     $this->assertEquals(SessionType::PRACTICE, $session->type);
+});
+
+test('does not create sessions for events with a start date in the past', function () {
+    $this->travelTo('2026-01-02 18:00:00');
+
+    $series = Series::factory()->create();
+
+    new ParseCalendarJob($series)->handle();
+
+    $this->assertDatabaseCount(Session::class, 2);
+
+    foreach (Session::all() as $session) {
+        $this->assertTrue($session->starts_at->isFuture());
+    }
 });
 
 test('sets the correct statuses for a successful execution', function () {
