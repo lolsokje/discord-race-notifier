@@ -6,6 +6,7 @@ namespace App\Jobs;
 
 use App\Enums\CalendarSyncStatus;
 use App\Models\Series;
+use App\Models\Session;
 use App\Value\CalendarEvent;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -65,6 +66,18 @@ final class ParseCalendarJob implements ShouldQueue
                         ]
                     );
                 });
+
+            foreach ($this->series->rounds as $round) {
+                /** @var Session $firstSession */
+                $firstSession = $round->sessions->first();
+                /** @var Session $lastSession */
+                $lastSession = $round->sessions->last();
+
+                $round->update([
+                    'start_date' => $firstSession->starts_at->format('Y-m-d'),
+                    'end_date' => $lastSession->ends_at->format('Y-m-d'),
+                ]);
+            }
 
             $this->series->update([
                 'sync_status' => CalendarSyncStatus::SYNCED,

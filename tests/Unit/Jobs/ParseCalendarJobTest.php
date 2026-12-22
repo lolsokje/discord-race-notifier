@@ -41,6 +41,9 @@ test('creates new rounds and sessions ignoring all day events', function () {
 
     $this->assertEquals('Australian Grand Prix', $firstRound->name);
 
+    $this->assertEquals('2026-01-01', $firstRound->start_date->format('Y-m-d'));
+    $this->assertEquals('2026-01-03', $firstRound->end_date->format('Y-m-d'));
+
     $this->assertCount(3, $firstRound->sessions);
 
     $sessions = $firstRound->sessions;

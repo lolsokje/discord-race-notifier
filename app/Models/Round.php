@@ -20,6 +20,11 @@ final class Round extends Model
     /** @use HasFactory<RoundFactory> */
     use HasFactory;
 
+    protected $casts = [
+        'start_date' => 'immutable_date',
+        'end_date' => 'immutable_date',
+    ];
+
     /**
      * @return BelongsTo<Series, $this>
      */
